@@ -6,6 +6,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { VerifyTokenUseCase } from '../application/verify-token.use-case';
 import type { AuthenticatedRequest } from './authenticated-request';
+import { SessionCookie } from './session-cookie';
 import { IS_PUBLIC_KEY } from './public.decorator';
 
 @Injectable()
@@ -13,6 +14,7 @@ export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly verifyToken: VerifyTokenUseCase,
+    private readonly sessionCookie: SessionCookie,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -24,9 +26,10 @@ export class JwtAuthGuard implements CanActivate {
       return true;
     }
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    request.user = await this.verifyToken.execute(
-      request.headers.authorization,
-    );
+    request.user = await this.verifyToken.execute({
+      authorizationHeader: request.headers.authorization,
+      cookieToken: this.sessionCookie.read(request),
+    });
     return true;
   }
 }

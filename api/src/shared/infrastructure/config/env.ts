@@ -4,6 +4,7 @@ export interface Env {
   JWT_EXPIRES_IN_SECONDS: number;
   PORT: number;
   CORS_ORIGIN: string;
+  COOKIE_SECURE: boolean;
   CSV_PATH: string;
   IMPORT_REPORT_PATH: string;
 }
@@ -45,6 +46,24 @@ function positiveInteger(
   return parsed;
 }
 
+function booleanFlag(
+  raw: Record<string, unknown>,
+  key: string,
+  fallback: boolean,
+): boolean {
+  const value = raw[key];
+  if (value === undefined || value === '') {
+    return fallback;
+  }
+  if (value === 'true') {
+    return true;
+  }
+  if (value === 'false') {
+    return false;
+  }
+  throw new Error(`La variable de entorno ${key} debe ser true o false.`);
+}
+
 const MIN_JWT_SECRET_LENGTH = 32;
 
 export function validateEnv(raw: Record<string, unknown>): Env {
@@ -64,6 +83,7 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     ),
     PORT: positiveInteger(raw, 'PORT', 3000),
     CORS_ORIGIN: optionalText(raw, 'CORS_ORIGIN', 'http://localhost:3001'),
+    COOKIE_SECURE: booleanFlag(raw, 'COOKIE_SECURE', false),
     CSV_PATH: optionalText(raw, 'CSV_PATH', '../data/productos.csv'),
     IMPORT_REPORT_PATH: optionalText(
       raw,

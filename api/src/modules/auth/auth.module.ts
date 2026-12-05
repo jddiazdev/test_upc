@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import type { Env } from '../../shared/infrastructure/config/env';
+import { GetSessionUseCase } from './application/get-session.use-case';
 import { LoginUseCase } from './application/login.use-case';
 import { ProvisionDefaultUsersUseCase } from './application/provision-default-users.use-case';
 import { VerifyTokenUseCase } from './application/verify-token.use-case';
@@ -17,6 +18,7 @@ import { UserOrmEntity } from './infrastructure/user.orm-entity';
 import { AuthController } from './presentation/auth.controller';
 import { JwtAuthGuard } from './presentation/jwt-auth.guard';
 import { RolesGuard } from './presentation/roles.guard';
+import { SessionCookie } from './presentation/session-cookie';
 
 @Module({
   imports: [
@@ -37,6 +39,8 @@ import { RolesGuard } from './presentation/roles.guard';
   providers: [
     LoginUseCase,
     VerifyTokenUseCase,
+    GetSessionUseCase,
+    SessionCookie,
     ProvisionDefaultUsersUseCase,
     { provide: USER_REPOSITORY, useClass: TypeOrmUserRepository },
     { provide: PASSWORD_HASHER, useClass: BcryptPasswordHasher },

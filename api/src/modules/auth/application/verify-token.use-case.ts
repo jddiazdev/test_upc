@@ -3,21 +3,30 @@ import { InvalidTokenError } from '../domain/auth.errors';
 import { TOKEN_SERVICE, type TokenService } from '../domain/token.service';
 import type { AuthenticatedUser } from '../domain/user';
 
+export interface TokenSources {
+  readonly authorizationHeader: string | undefined;
+  readonly cookieToken: string | undefined;
+}
+
 @Injectable()
 export class VerifyTokenUseCase {
   constructor(@Inject(TOKEN_SERVICE) private readonly tokens: TokenService) {}
 
-  async execute(
-    authorizationHeader: string | undefined,
-  ): Promise<AuthenticatedUser> {
-    const token = this.extractBearer(authorizationHeader);
-    return this.tokens.verify(token);
+  async execute(sources: TokenSources): Promise<AuthenticatedUser> {
+    return this.tokens.verify(this.pickToken(sources));
   }
 
-  private extractBearer(header: string | undefined): string {
-    if (!header) {
-      throw new InvalidTokenError();
+  private pickToken(sources: TokenSources): string {
+    if (sources.authorizationHeader !== undefined) {
+      return this.extractBearer(sources.authorizationHeader);
     }
+    if (sources.cookieToken) {
+      return sources.cookieToken;
+    }
+    throw new InvalidTokenError();
+  }
+
+  private extractBearer(header: string): string {
     const [scheme, token, ...rest] = header.split(' ');
     if (scheme !== 'Bearer' || !token || rest.length > 0) {
       throw new InvalidTokenError();
