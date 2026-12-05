@@ -11,7 +11,12 @@ Aplicación full-stack: carga un CSV de productos a PostgreSQL, expone una API R
 
 ## Cómo levantar todo
 
-Los archivos `.env` ya están versionados (la prueba lo pide); `api/.env.example` y `web/.env.example` documentan cada variable.
+Los `.env` no se versionan. Antes de arrancar, crea el de cada carpeta a partir de su ejemplo (los valores del ejemplo sirven tal cual en local; solo cambia `JWT_SECRET` por uno propio de 32 caracteres o más):
+
+```bash
+cp api/.env.example api/.env
+cp web/.env.example web/.env
+```
 
 ### Opción A: todo con Docker
 
@@ -61,18 +66,23 @@ Resultado con el CSV entregado: 120 filas leídas, 112 productos cargados, 3 dup
 | `manager@prueba.local` | `Manager123!` | manager: solo consulta |
 
 ```bash
-curl -X POST http://localhost:3000/auth/login \
+curl -c cookies.txt -X POST http://localhost:3000/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"username":"admin@prueba.local","password":"Admin123!"}'
+
+curl -b cookies.txt http://localhost:3000/auth/me
+curl -b cookies.txt "http://localhost:3000/products?pageSize=5"
 ```
 
-Respuesta: `{ "accessToken": "…", "username": "admin@prueba.local", "role": "admin" }`. El token va siempre en `Authorization: Bearer <token>`.
+El login responde `{ "accessToken": "…", "username": "…", "role": "admin" }` y además fija la cookie `upc_session` (`HttpOnly`, `SameSite=Lax`). El navegador usa la cookie; los clientes de API pueden usar también `Authorization: Bearer <accessToken>`.
 
 ## Endpoints
 
 | Método | Ruta | Rol |
 |---|---|---|
-| POST | `/auth/login` | público |
+| POST | `/auth/login` | público (fija la cookie de sesión) |
+| POST | `/auth/logout` | público (borra la cookie) |
+| GET | `/auth/me` | autenticado (devuelve usuario y rol de la sesión) |
 | GET | `/health` | público (verifica la BD) |
 | GET | `/products?page=&pageSize=&search=` | admin, manager |
 | GET | `/products/exists?upcCode=&excludeId=` | admin, manager |
@@ -109,7 +119,7 @@ El PDF pide varias cosas inseguras. No se implementaron tal cual:
 1. **`JWT_SECRET`** vive solo en `api/.env`. No viaja en `X-Jwt-Secret` ni en `NEXT_PUBLIC_*`: quien controla el secreto puede firmar tokens de admin.
 2. **Contraseñas con hash bcrypt**, no legibles desde la BD. Soporte debe restablecer, no consultar.
 3. **Login por `POST /auth/login`** con credenciales en el body (en la URL quedan en logs e historial).
-4. **El token expira (8 h)** y siempre va en `Authorization: Bearer`, nunca en el body.
+4. **El token expira (8 h)** y el navegador lo guarda en una **cookie `HttpOnly`**, no en `localStorage`: ningún script del front puede leerlo, lo que limita el robo de sesión por XSS. Nunca viaja en el body de las peticiones. La API también acepta `Authorization: Bearer` para clientes que no son un navegador.
 5. **Eliminar con `DELETE /products/:id`**, no con `GET …/delete` (un GET no debe modificar datos).
 6. **El 401 del login es genérico**: no revela si el usuario existe.
 7. **Los 5xx devuelven un mensaje genérico y un `requestId`**; el detalle técnico va solo al log del servidor.
@@ -123,6 +133,8 @@ Otras decisiones:
 - **UPC como `CHAR(12)`**, no numérico: conserva los ceros a la izquierda. Tiene `CHECK` de 12 dígitos y `UNIQUE`.
 - **Filas del CSV**: el PDF dice cargar todas, pero hay filas que no se pueden cargar sin inventar datos. Se reparan UPC sin ceros (`10433218194` → `010433218194`), en notación científica (`4.24E+11`) y con espacios; códigos en minúscula; fechas `dd/mm/aaaa`; y descripciones con coma sin comillas. Se rechazan y se reportan en `import-report.json` solo cinco: UPC con una letra (`32871O122691`), sin categoría, sin subcategoría, con una fecha inexistente (`2026-02-30`) y con una subcategoría que pertenece a otra categoría (`BEB` con `LAC-LEC`). Ante un UPC repetido se conserva el de `UpdatedDate` más reciente.
 - **Descripción vacía**: se carga tal cual (una fila del CSV la trae vacía); el formulario sí la exige.
+- **Sesión del front**: no se guarda nada en el navegador desde JavaScript. Al cargar, el front pregunta `GET /auth/me`; si la cookie es válida restaura la sesión. El PDF pedía `localStorage`; se cambió a propósito por la cookie `HttpOnly`.
+- **CSRF**: la cookie es `SameSite=Lax`, el CORS permite solo `CORS_ORIGIN` con credenciales y la API solo lee cuerpos JSON. En producción se debe poner `COOKIE_SECURE=true` (HTTPS).
 - **Editar** usa `PUT` con el formulario completo.
 - **Roles**: el manager solo hace GET; la API devuelve 403 y el front oculta crear, editar y eliminar.
 - **`web/` usa `nodeLinker: node-modules`**: Turbopack no compila con Yarn PnP.

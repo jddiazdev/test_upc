@@ -23,7 +23,8 @@
 
 - **Stack de la API**: el prompt pedía Nest 12, Vitest y oxlint; el proyecto era Nest 11 con Jest y ESLint. Adapté reglas equivalentes (`no-unsafe-*` en `error`).
 - **Raíz del repo**: renombré `api-upc` a `api` y quité el `.git` interno de `web/` para un único repositorio.
-- **Archivos `.env`**: uno por carpeta, con `docker-compose` leyendo cada uno.
+- **Archivos `.env`**: uno por carpeta, con `docker-compose` leyendo cada uno. A petición del usuario no se versionan (se reescribió el historial para quitarlos); se documentan en `.env.example`.
+- **Sesión en cookie `HttpOnly`**: a petición del usuario sustituí el `localStorage` del front por una cookie `HttpOnly` fijada por la API, con `GET /auth/me` y `POST /auth/logout`.
 - **Validación del UPC en el DTO** (`Matches`) para que el formulario muestre todos los errores a la vez.
 
 ## Qué descarté
