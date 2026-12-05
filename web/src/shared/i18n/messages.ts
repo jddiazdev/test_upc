@@ -42,6 +42,8 @@ export const messages = {
   },
 
   header: {
+    navLabel: "Navegación principal",
+    importCsv: "Importar CSV",
     signedInAs: "Sesión iniciada como",
     logout: "Cerrar sesión",
     products: "Productos",
@@ -145,6 +147,76 @@ export const messages = {
     },
   },
 
+  import: {
+    title: "Importar productos",
+    subtitle:
+      "Sube un archivo CSV para crear productos nuevos o actualizar los existentes.",
+    rulesTitle: "Antes de subir el archivo",
+    rules: [
+      "El archivo debe llevar este encabezado: Id, UpcDescription, UpcCode, CategoryCode, SubCategoryCode, DateAdded, UpdatedDate, AddedBy, ModifiedBy.",
+      "Los productos nuevos se crean. Los que ya existen solo se actualizan si el archivo trae una fecha de modificación más reciente.",
+      "Si un código UPC aparece repetido, se conserva el de la fecha más reciente.",
+      "Las filas con problemas no se cargan: las verás al final con el motivo.",
+    ],
+    dropTitle: "Arrastra aquí tu archivo CSV",
+    dropOr: "o",
+    chooseFile: "Elegir archivo",
+    changeFile: "Cambiar archivo",
+    removeFile: "Quitar archivo",
+    fileSummary: (name: string, kilobytes: number): string =>
+      `${name} · ${kilobytes} KB`,
+    submit: "Importar archivo",
+    submitting: "Importando…",
+    fileErrors: {
+      required: "Elige un archivo CSV para continuar.",
+      notCsv: "El archivo debe tener extensión .csv.",
+      empty: "El archivo está vacío.",
+      tooLarge: "El archivo supera el máximo de 2 MB.",
+      unreadable: "No pudimos leer el archivo. Prueba con otro.",
+    },
+    errorTitle: "No pudimos importar el archivo",
+    forbiddenTitle: "No tienes permiso para importar",
+    forbiddenBody:
+      "Solo los administradores pueden importar archivos. Pide a un administrador que lo haga.",
+    result: {
+      title: "Importación finalizada",
+      subtitle: (accepted: number, read: number): string =>
+        `Se procesaron ${accepted} de ${read} filas del archivo.`,
+      read: "Filas leídas",
+      inserted: "Productos nuevos",
+      updated: "Productos actualizados",
+      unchanged: "Sin cambios",
+      rejected: "Filas con problemas",
+      duplicates: (count: number): string =>
+        `Se encontraron ${count} códigos UPC repetidos. Se conservó el de la fecha más reciente.`,
+      catalogNow: (
+        categories: number,
+        subcategories: number,
+        products: number,
+      ): string =>
+        `El catálogo ahora tiene ${categories} categorías, ${subcategories} subcategorías y ${products} productos.`,
+      createdStructure: (categories: number, subcategories: number): string =>
+        `Se crearon ${categories} categorías y ${subcategories} subcategorías nuevas.`,
+      rejectedTitle: "Filas que no se cargaron",
+      rejectedHint:
+        "Corrige estas filas en el archivo y súbelo de nuevo: lo que ya se cargó no se duplica.",
+      noRejected: "Todas las filas se cargaron correctamente.",
+      columns: { line: "Fila", reason: "Motivo", detail: "Detalle" },
+      goToProducts: "Ver productos",
+      importAnother: "Importar otro archivo",
+    },
+    rejectionReasons: {
+      malformed_row: "Fila incompleta",
+      missing_upc: "Sin código UPC",
+      invalid_upc: "Código UPC no válido",
+      missing_category: "Sin categoría",
+      missing_subcategory: "Sin subcategoría",
+      invalid_date: "Fecha no válida",
+      subcategory_belongs_to_other_category: "Subcategoría de otra categoría",
+      unknown: "Fila no válida",
+    },
+  },
+
   fieldErrors: {
     required: "Este campo es obligatorio.",
     invalid_type: "El valor ingresado no es válido.",
@@ -169,6 +241,9 @@ export const messages = {
     subcategory_not_in_category:
       "La subcategoría no pertenece a la categoría elegida.",
     invalid_upc_code: "El código UPC debe tener exactamente 12 dígitos.",
+    invalid_csv:
+      "El archivo no es un CSV válido. Revisa que tenga el encabezado y el formato esperados.",
+    payload_too_large: "El archivo es demasiado grande (máximo 2 MB).",
     validation_failed: "Revisa los campos marcados e inténtalo de nuevo.",
     bad_request: "No pudimos procesar la solicitud. Revisa los datos.",
     route_not_found: "No encontramos lo que buscas.",

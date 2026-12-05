@@ -12,6 +12,7 @@ export interface RequestOptions<T> {
   readonly path: string;
   readonly handleUnauthorized?: boolean;
   readonly body?: object;
+  readonly textBody?: { readonly content: string; readonly contentType: string };
   readonly query?: Readonly<Record<string, QueryValue>>;
   readonly decode: (data: unknown) => T;
 }
@@ -41,12 +42,26 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
-function buildHeaders(hasBody: boolean): Headers {
+function buildHeaders(contentType: string | undefined): Headers {
   const headers = new Headers({ Accept: "application/json" });
-  if (hasBody) {
-    headers.set("Content-Type", "application/json");
+  if (contentType) {
+    headers.set("Content-Type", contentType);
   }
   return headers;
+}
+
+function contentTypeOf(options: RequestOptions<unknown>): string | undefined {
+  if (options.textBody) {
+    return options.textBody.contentType;
+  }
+  return options.body === undefined ? undefined : "application/json";
+}
+
+function serializeBody(options: RequestOptions<unknown>): string | undefined {
+  if (options.textBody) {
+    return options.textBody.content;
+  }
+  return options.body === undefined ? undefined : JSON.stringify(options.body);
 }
 
 export async function apiRequest<T>(options: RequestOptions<T>): Promise<T> {
@@ -55,8 +70,8 @@ export async function apiRequest<T>(options: RequestOptions<T>): Promise<T> {
     response = await fetch(buildUrl(options.path, options.query), {
       method: options.method ?? "GET",
       credentials: "include",
-      headers: buildHeaders(options.body !== undefined),
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      headers: buildHeaders(contentTypeOf(options)),
+      body: serializeBody(options),
     });
   } catch {
     throw new ApiError({
