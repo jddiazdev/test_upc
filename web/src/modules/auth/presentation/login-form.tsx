@@ -77,7 +77,7 @@ export function LoginForm(): React.JSX.Element {
         <button
           type="button"
           onClick={() => setPasswordVisible((visible) => !visible)}
-          className="text-sm font-medium text-indigo-600 hover:text-indigo-700"
+          className="text-sm font-medium text-brand-600 hover:text-brand-700"
         >
           {passwordVisible ? messages.login.hidePassword : messages.login.showPassword}
         </button>

@@ -10,9 +10,9 @@ export function AppHeader(): React.JSX.Element {
 
   return (
     <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/products" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white" aria-hidden="true">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-ink text-xs font-bold tracking-wider text-amber-mark" aria-hidden="true">
             UPC
           </span>
           <span className="text-base font-semibold text-slate-900">{messages.app.name}</span>

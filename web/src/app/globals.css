@@ -8,6 +8,14 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand-50: #eef8f4;
+  --color-brand-100: #d5eee4;
+  --color-brand-200: #a9dcc8;
+  --color-brand-500: #2a9d78;
+  --color-brand-600: #1b7f5f;
+  --color-brand-700: #146549;
+  --color-ink: #0f1f1a;
+  --color-amber-mark: #e9a93b;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
