@@ -26,6 +26,16 @@ export const messages = {
     notAvailable: "—",
   },
 
+  pagination: {
+    summary: (from: number, to: number, total: number): string =>
+      `Mostrando ${from}–${to} de ${total} resultados`,
+    navLabel: "Paginación",
+    previous: "Página anterior",
+    next: "Página siguiente",
+    goToPage: (page: number): string => `Ir a la página ${page}`,
+    currentPage: (page: number): string => `Página ${page}, página actual`,
+  },
+
   roles: {
     admin: "Administrador",
     manager: "Gerente",
@@ -81,14 +91,6 @@ export const messages = {
       dateAdded: "Fecha de alta",
       updatedDate: "Última modificación",
       actions: "Acciones",
-    },
-    pagination: {
-      summary: (from: number, to: number, total: number): string =>
-        `Mostrando ${from}–${to} de ${total} productos`,
-      previous: "Anterior",
-      next: "Siguiente",
-      pageOf: (page: number, totalPages: number): string =>
-        `Página ${page} de ${totalPages}`,
     },
     detail: {
       title: "Detalle del producto",

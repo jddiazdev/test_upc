@@ -14,7 +14,7 @@ import { useDebouncedValue } from "@/shared/utils/use-debounced-value";
 import { useProductList } from "../application/use-products";
 import type { Product } from "../domain/product";
 import { DeleteProductDialog } from "./delete-product-dialog";
-import { Pagination } from "./pagination";
+import { Pagination } from "@/shared/presentation/ui/pagination";
 import { ProductTable } from "./product-table";
 
 const PAGE_SIZE = 10;
