@@ -34,6 +34,21 @@
 - **Cargar las 120 filas del CSV sin excepción**: cinco no se pueden guardar sin inventar datos.
 - **`cacheComponents` y `partialPrefetching`** que traía el scaffold de Next: no aportan a un front 100 % cliente y añaden restricciones.
 
-## Qué no verifiqué
+## Qué verifiqué
 
-- No probé la interfaz en un navegador real: las herramientas de Chrome no estaban disponibles. El front se validó con `yarn lint`, `tsc`, `yarn build` y respuestas 200 de las páginas. Conviene recorrer a mano login, listado, crear, editar y eliminar con ambos roles.
+- La interfaz se recorrió en un Chrome real: login y logout con cookie, listado, importación de CSV como admin y como gerente (sin acceso).
+- Aún conviene recorrer a mano crear, editar y eliminar con ambos roles.
+
+## Extra no pedido
+
+- **Importar el CSV desde la interfaz** (solo admin): la lógica de importación se reutiliza tal cual desde `POST /catalog-import`, de modo que el comando y la pantalla comparten el mismo normalizador y el mismo upsert idempotente.
+
+## Mi criterio
+
+La IA escribió la mayor parte del código, las pruebas y la documentación. Yo definí las reglas y revisé el resultado, y en estos puntos cambié el rumbo:
+
+- Sesión en cookie `HttpOnly` en lugar de `localStorage`, con `Secure` configurable.
+- No inventar datos para cargar las 120 filas del CSV: se reparan solo los casos inequívocos y el resto se reporta.
+- Importación del CSV desde la interfaz, solo para admin.
+
+Más prompts en `prompts/` y el plan en `planes/`.
