@@ -6,7 +6,6 @@ import { SelectField } from "@/shared/presentation/ui/select-field";
 import { useCategories, useSubcategories } from "../application/use-catalog";
 
 interface CategorySubcategoryFieldsProps {
-  readonly token: string;
   readonly categoryCode: string;
   readonly subCategoryCode: string;
   readonly categoryError: string | undefined;
@@ -17,7 +16,6 @@ interface CategorySubcategoryFieldsProps {
 }
 
 export function CategorySubcategoryFields({
-  token,
   categoryCode,
   subCategoryCode,
   categoryError,
@@ -26,8 +24,8 @@ export function CategorySubcategoryFields({
   onCategoryChange,
   onSubCategoryChange,
 }: CategorySubcategoryFieldsProps): React.JSX.Element {
-  const { state: categories, reload: reloadCategories } = useCategories(token);
-  const { state: subcategories } = useSubcategories(token, categoryCode);
+  const { state: categories, reload: reloadCategories } = useCategories();
+  const { state: subcategories } = useSubcategories(categoryCode);
   const form = messages.products.form;
 
   if (categories.status === "error") {

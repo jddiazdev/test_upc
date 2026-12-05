@@ -25,19 +25,19 @@ function PageHeading({ title, subtitle }: { readonly title: string; readonly sub
   );
 }
 
-function CreateProduct({ token }: { readonly token: string }): React.JSX.Element {
+function CreateProduct(): React.JSX.Element {
   const text = messages.products.form;
   return (
     <div className="space-y-6">
       <PageHeading title={text.createTitle} subtitle={text.createSubtitle} />
-      <ProductForm token={token} initialValues={EMPTY_PRODUCT_FORM} productId={undefined} />
+      <ProductForm initialValues={EMPTY_PRODUCT_FORM} productId={undefined} />
     </div>
   );
 }
 
-function EditProduct({ token, productId }: { readonly token: string; readonly productId: number }): React.JSX.Element {
+function EditProduct({ productId }: { readonly productId: number }): React.JSX.Element {
   const text = messages.products.form;
-  const { state, reload } = useProduct(token, productId);
+  const { state, reload } = useProduct(productId);
 
   if (state.status === "loading" || state.status === "idle") {
     return (
@@ -67,17 +67,16 @@ function EditProduct({ token, productId }: { readonly token: string; readonly pr
   return (
     <div className="space-y-6">
       <PageHeading title={text.editTitle} subtitle={text.editSubtitle} />
-      <ProductForm token={token} initialValues={toFormValues(state.data)} productId={productId} />
+      <ProductForm initialValues={toFormValues(state.data)} productId={productId} />
     </div>
   );
 }
 
 interface ProductFormPageProps {
-  readonly token: string;
   readonly productId: number | undefined;
 }
 
-export function ProductFormPage({ token, productId }: ProductFormPageProps): React.JSX.Element {
+export function ProductFormPage({ productId }: ProductFormPageProps): React.JSX.Element {
   const { canManageProducts } = useAuth();
 
   if (!canManageProducts) {
@@ -91,8 +90,8 @@ export function ProductFormPage({ token, productId }: ProductFormPageProps): Rea
     );
   }
   return productId === undefined ? (
-    <CreateProduct token={token} />
+    <CreateProduct />
   ) : (
-    <EditProduct token={token} productId={productId} />
+    <EditProduct productId={productId} />
   );
 }

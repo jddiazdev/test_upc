@@ -7,7 +7,6 @@ import {
 export type Role = "admin" | "manager";
 
 export interface Session {
-  readonly accessToken: string;
   readonly username: string;
   readonly role: Role;
 }
@@ -27,7 +26,6 @@ export function decodeSession(data: unknown): Session {
     throw new DecodeError("El rol de la sesión no es válido.");
   }
   return {
-    accessToken: readString(record, "accessToken"),
     username: readString(record, "username"),
     role,
   };

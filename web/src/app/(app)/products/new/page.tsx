@@ -1,5 +1,5 @@
-import { SessionProducts } from "@/modules/products/presentation/session-products";
+import { ProductsScreen } from "@/modules/products/presentation/products-screen";
 
 export default function NewProductRoute(): React.JSX.Element {
-  return <SessionProducts view={{ kind: "create" }} />;
+  return <ProductsScreen view={{ kind: "create" }} />;
 }

@@ -26,7 +26,7 @@ export function AppHeader(): React.JSX.Element {
                 {canManageProducts ? "" : ` · ${messages.header.readOnlyBadge}`}
               </p>
             </div>
-            <Button variant="secondary" onClick={logout}>
+            <Button variant="secondary" onClick={() => void logout()}>
               {messages.header.logout}
             </Button>
           </div>

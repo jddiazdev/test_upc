@@ -26,11 +26,11 @@ function Detail({ label, children }: { readonly label: string; readonly children
   );
 }
 
-export function ProductDetailPage({ token, productId }: { readonly token: string; readonly productId: number }): React.JSX.Element {
+export function ProductDetailPage({ productId }: { readonly productId: number }): React.JSX.Element {
   const router = useRouter();
   const { canManageProducts } = useAuth();
   const { notify } = useNotice();
-  const { state, reload } = useProduct(token, productId);
+  const { state, reload } = useProduct(productId);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const text = messages.products.detail;
 

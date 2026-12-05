@@ -25,7 +25,6 @@ import * as productsApi from "../infrastructure/products-api";
 type UpcCheck = "idle" | "checking" | "available";
 
 interface ProductFormProps {
-  readonly token: string;
   readonly initialValues: ProductFormValues;
   readonly productId: number | undefined;
 }
@@ -44,7 +43,7 @@ function fieldErrorsFromApi(error: ApiError): ProductFormErrors {
   return errors;
 }
 
-export function ProductForm({ token, initialValues, productId }: ProductFormProps): React.JSX.Element {
+export function ProductForm({ initialValues, productId }: ProductFormProps): React.JSX.Element {
   const router = useRouter();
   const { notify } = useNotice();
   const [values, setValues] = useState<ProductFormValues>(initialValues);
@@ -77,7 +76,7 @@ export function ProductForm({ token, initialValues, productId }: ProductFormProp
 
   async function findDuplicateUpc(): Promise<boolean> {
     try {
-      return await productsApi.upcCodeExists(token, values.upcCode, productId);
+      return await productsApi.upcCodeExists(values.upcCode, productId);
     } catch {
       return false;
     }
@@ -118,9 +117,9 @@ export function ProductForm({ token, initialValues, productId }: ProductFormProp
     setReference(undefined);
     try {
       if (productId !== undefined) {
-        await productsApi.updateProduct(token, productId, values);
+        await productsApi.updateProduct(productId, values);
       } else {
-        await productsApi.createProduct(token, values);
+        await productsApi.createProduct(values);
       }
       notify("success", isEditing ? messages.products.notices.updated : messages.products.notices.created);
       router.push("/products");
@@ -190,7 +189,6 @@ export function ProductForm({ token, initialValues, productId }: ProductFormProp
       </div>
 
       <CategorySubcategoryFields
-        token={token}
         categoryCode={values.categoryCode}
         subCategoryCode={values.subCategoryCode}
         categoryError={fieldError("categoryCode")}

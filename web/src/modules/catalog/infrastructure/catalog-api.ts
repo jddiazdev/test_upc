@@ -6,17 +6,13 @@ import {
   type Subcategory,
 } from "../domain/catalog";
 
-export function listCategories(token: string): Promise<Category[]> {
-  return apiRequest({ path: "/categories", token, decode: decodeCategories });
+export function listCategories(): Promise<Category[]> {
+  return apiRequest({ path: "/categories", decode: decodeCategories });
 }
 
-export function listSubcategories(
-  token: string,
-  categoryCode: string,
-): Promise<Subcategory[]> {
+export function listSubcategories(categoryCode: string): Promise<Subcategory[]> {
   return apiRequest({
     path: `/categories/${encodeURIComponent(categoryCode)}/subcategories`,
-    token,
     decode: decodeSubcategories,
   });
 }

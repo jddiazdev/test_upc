@@ -20,14 +20,14 @@ import { ProductTable } from "./product-table";
 const PAGE_SIZE = 10;
 const SEARCH_DELAY_MS = 350;
 
-export function ProductsPage({ token }: { readonly token: string }): React.JSX.Element {
+export function ProductsPage(): React.JSX.Element {
   const { canManageProducts } = useAuth();
   const { notify } = useNotice();
   const [searchInput, setSearchInput] = useState("");
   const [page, setPage] = useState(1);
   const [pendingDelete, setPendingDelete] = useState<Product | null>(null);
   const search = useDebouncedValue(searchInput.trim(), SEARCH_DELAY_MS);
-  const { state, reload } = useProductList(token, { page, pageSize: PAGE_SIZE, search });
+  const { state, reload } = useProductList({ page, pageSize: PAGE_SIZE, search });
   const text = messages.products;
 
   function changeSearch(value: string): void {

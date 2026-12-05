@@ -1,65 +1,43 @@
-import { decodeSession, type Session } from "../domain/session";
+import type { Session } from "../domain/session";
 
-const STORAGE_KEY = "upc.session";
+export type AuthState =
+  | { readonly status: "loading"; readonly session: null }
+  | { readonly status: "authenticated"; readonly session: Session }
+  | { readonly status: "anonymous"; readonly session: null };
+
+const LOADING: AuthState = { status: "loading", session: null };
+const ANONYMOUS: AuthState = { status: "anonymous", session: null };
 
 const listeners = new Set<() => void>();
 
-let cachedRaw: string | null | undefined;
-let cachedSession: Session | null = null;
+let state: AuthState = LOADING;
 
-function parseSession(raw: string): Session | null {
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return decodeSession(parsed);
-  } catch {
-    return null;
-  }
-}
-
-function notify(): void {
+function replace(next: AuthState): void {
+  state = next;
   listeners.forEach((listener) => listener());
-}
-
-function handleStorageEvent(event: StorageEvent): void {
-  if (event.key === STORAGE_KEY || event.key === null) {
-    notify();
-  }
 }
 
 export const sessionStore = {
   subscribe(listener: () => void): () => void {
-    if (listeners.size === 0) {
-      window.addEventListener("storage", handleStorageEvent);
-    }
     listeners.add(listener);
     return () => {
       listeners.delete(listener);
-      if (listeners.size === 0) {
-        window.removeEventListener("storage", handleStorageEvent);
-      }
     };
   },
 
-  getSnapshot(): Session | null {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw !== cachedRaw) {
-      cachedRaw = raw;
-      cachedSession = raw === null ? null : parseSession(raw);
-    }
-    return cachedSession;
+  getSnapshot(): AuthState {
+    return state;
   },
 
-  getServerSnapshot(): Session | null {
-    return null;
+  getServerSnapshot(): AuthState {
+    return LOADING;
   },
 
-  save(session: Session): void {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-    notify();
+  setAuthenticated(session: Session): void {
+    replace({ status: "authenticated", session });
   },
 
-  clear(): void {
-    window.localStorage.removeItem(STORAGE_KEY);
-    notify();
+  setAnonymous(): void {
+    replace(ANONYMOUS);
   },
 };

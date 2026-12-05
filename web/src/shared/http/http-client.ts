@@ -10,7 +10,7 @@ type QueryValue = string | number | undefined;
 export interface RequestOptions<T> {
   readonly method?: HttpMethod;
   readonly path: string;
-  readonly token?: string;
+  readonly handleUnauthorized?: boolean;
   readonly body?: object;
   readonly query?: Readonly<Record<string, QueryValue>>;
   readonly decode: (data: unknown) => T;
@@ -41,13 +41,10 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
-function buildHeaders(token: string | undefined, hasBody: boolean): Headers {
+function buildHeaders(hasBody: boolean): Headers {
   const headers = new Headers({ Accept: "application/json" });
   if (hasBody) {
     headers.set("Content-Type", "application/json");
-  }
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
   }
   return headers;
 }
@@ -57,7 +54,8 @@ export async function apiRequest<T>(options: RequestOptions<T>): Promise<T> {
   try {
     response = await fetch(buildUrl(options.path, options.query), {
       method: options.method ?? "GET",
-      headers: buildHeaders(options.token, options.body !== undefined),
+      credentials: "include",
+      headers: buildHeaders(options.body !== undefined),
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
@@ -70,7 +68,7 @@ export async function apiRequest<T>(options: RequestOptions<T>): Promise<T> {
   }
   const body = await readBody(response);
   if (!response.ok) {
-    if (response.status === 401 && options.token) {
+    if (response.status === 401 && options.handleUnauthorized !== false) {
       notifyUnauthorized();
     }
     throw decodeApiError(response.status, body);
