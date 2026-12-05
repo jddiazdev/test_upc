@@ -7,8 +7,8 @@ import {
   type CatalogWriter,
   type ImportReportStore,
 } from '../domain/catalog-ports';
-import { buildImportPlan } from '../domain/build-import-plan';
 import type { ImportReport } from '../domain/import-types';
+import { runImport } from './run-import';
 
 @Injectable()
 export class ImportCatalogUseCase {
@@ -21,15 +21,7 @@ export class ImportCatalogUseCase {
 
   async execute(): Promise<ImportReport> {
     const records = await this.source.read();
-    const plan = buildImportPlan(records);
-    const summary = await this.writer.write(plan.rows);
-    const report: ImportReport = {
-      totalRecords: records.length,
-      acceptedRows: plan.rows.length,
-      rejected: plan.rejected,
-      duplicates: plan.duplicates,
-      summary,
-    };
+    const report = await runImport(records, this.writer);
     await this.reportStore.save(report);
     return report;
   }

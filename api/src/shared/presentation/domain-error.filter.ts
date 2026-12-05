@@ -26,6 +26,9 @@ const STATUS_BY_KIND: Record<DomainErrorKind, HttpStatus> = {
   conflict: HttpStatus.CONFLICT,
 };
 
+const INVALID_REQUEST_MESSAGE =
+  'No pudimos procesar la solicitud. Revisa el contenido que enviaste.';
+
 const INTERNAL_MESSAGE =
   'Ocurrió un error inesperado. Si el problema persiste, comparte este identificador con soporte.';
 
@@ -34,6 +37,31 @@ function isFieldErrors(value: unknown): value is Record<string, string> {
     typeof value === 'object' &&
     value !== null &&
     Object.values(value).every((entry) => typeof entry === 'string')
+  );
+}
+
+function codeForStatus(statusCode: number): string {
+  if (statusCode === 404) {
+    return 'route_not_found';
+  }
+  if (statusCode === 413) {
+    return 'payload_too_large';
+  }
+  return 'bad_request';
+}
+
+interface ClientHttpError {
+  readonly status: number;
+}
+
+function isClientHttpError(value: unknown): value is ClientHttpError {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'status' in value &&
+    typeof value.status === 'number' &&
+    value.status >= 400 &&
+    value.status < 500
   );
 }
 
@@ -51,7 +79,7 @@ function readHttpExceptionBody(exception: HttpException): ErrorBody {
   }
   return {
     statusCode,
-    code: statusCode === 404 ? 'route_not_found' : 'bad_request',
+    code: codeForStatus(statusCode),
     message: exception.message,
   };
 }
@@ -79,6 +107,13 @@ export class DomainErrorFilter implements ExceptionFilter {
     }
     if (exception instanceof HttpException) {
       return readHttpExceptionBody(exception);
+    }
+    if (isClientHttpError(exception)) {
+      return {
+        statusCode: exception.status,
+        code: codeForStatus(exception.status),
+        message: INVALID_REQUEST_MESSAGE,
+      };
     }
     const requestId = randomUUID();
     const detail =
