@@ -16,7 +16,7 @@ import { ProductForm } from "./product-form";
 function PageHeading({ title, subtitle }: { readonly title: string; readonly subtitle: string }): React.JSX.Element {
   return (
     <div>
-      <LinkButton variant="ghost" href="/products" className="-ml-3 mb-2 px-3 py-1.5">
+      <LinkButton variant="ghost" href="/products" size="sm" className="-ml-2.5 mb-2">
         ← {messages.products.detail.backToList}
       </LinkButton>
       <h1 className="text-2xl font-bold text-slate-900">{title}</h1>

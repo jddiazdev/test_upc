@@ -18,7 +18,7 @@ export const messages = {
     edit: "Editar",
     delete: "Eliminar",
     deleting: "Eliminando…",
-    view: "Ver detalle",
+    view: "Ver",
     retry: "Intentar de nuevo",
     required: "obligatorio",
     optionalHint: "Opcional",
@@ -41,6 +41,10 @@ export const messages = {
   login: {
     title: "Inicia sesión",
     subtitle: "Ingresa con tu usuario para ver el catálogo.",
+    panelTitle: "Tu catálogo, siempre al día.",
+    panelBody:
+      "Consulta códigos, categorías y cambios recientes en un solo lugar, sin hojas de cálculo.",
+    panelFooter: "Acceso solo para personal autorizado.",
     usernameLabel: "Usuario",
     usernamePlaceholder: "nombre@empresa.com",
     passwordLabel: "Contraseña",

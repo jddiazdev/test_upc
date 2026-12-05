@@ -1,15 +1,17 @@
 import type { ComponentProps } from "react";
-import { buttonClasses, type ButtonVariant } from "./button-styles";
+import { buttonClasses, type ButtonSize, type ButtonVariant } from "./button-styles";
 import { Spinner } from "./spinner";
 
 interface ButtonProps extends ComponentProps<"button"> {
   readonly variant?: ButtonVariant;
+  readonly size?: ButtonSize;
   readonly loading?: boolean;
   readonly loadingLabel?: string;
 }
 
 export function Button({
   variant = "primary",
+  size = "md",
   loading = false,
   loadingLabel,
   className,
@@ -21,7 +23,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={buttonClasses(variant, className)}
+      className={buttonClasses(variant, size, className)}
       disabled={disabled || loading}
       aria-busy={loading}
       {...rest}
